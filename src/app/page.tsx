@@ -100,7 +100,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="py-4 md:col-span-3 md:px-6 md:py-5">
+          <div className="py-4 md:col-span-4 md:px-6 md:py-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
               Practice &amp; Firm
             </p>
@@ -109,7 +109,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="py-4 md:col-span-3 md:px-6 md:py-5">
+          <div className="py-4 md:col-span-4 md:px-6 md:py-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
               Jurisdiction &amp; Standing
             </p>
@@ -118,7 +118,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex items-center py-3 md:col-span-2 md:justify-end md:py-5 md:pl-6">
+          {/* <div className="flex items-center py-3 md:col-span-2 md:justify-end md:py-5 md:pl-6">
             <Link
               href="/about"
               className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent-text underline underline-offset-4 transition-colors hover:text-accent-hover"
@@ -126,7 +126,7 @@ export default function HomePage() {
               <span>Full biography</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-          </div>
+          </div> */}
         </div>
       </section>
 
