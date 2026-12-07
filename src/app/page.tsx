@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight, Scale } from "lucide-react";
+import { Scale } from "lucide-react";
 import { AnimatedProofValue } from "@/components/AnimatedProofValue";
 import { ContactForm } from "@/components/ContactForm";
 import { TrackedLink } from "@/components/TrackedLink";

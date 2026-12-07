@@ -16,17 +16,35 @@ interface FieldErrors {
   message?: string;
 }
 
+function getTemplateForIntent(
+  targetIntent: ContactIntent,
+  topic?: string
+): string {
+  if (targetIntent === "profile") {
+    return "Please share a copy of Olufunke Hussain's full professional profile.";
+  }
+  if (targetIntent === "briefing") {
+    return topic
+      ? `I would like to request a board or leadership briefing on: ${topic}.`
+      : "I would like to request a corporate governance briefing.";
+  }
+  return "";
+}
+
 export function ContactForm({
   defaultIntent = "general",
   defaultTopic,
 }: ContactFormProps) {
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const isTemplateRef = useRef<boolean>(defaultIntent !== "general");
 
   const [intent, setIntent] = useState<ContactIntent>(defaultIntent);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() =>
+    getTemplateForIntent(defaultIntent, defaultTopic)
+  );
   const [honeypot, setHoneypot] = useState("");
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -38,18 +56,22 @@ export function ContactForm({
 
   useEffect(() => {
     setIntent(defaultIntent);
-    if (defaultIntent === "profile" && !message) {
-      setMessage(
-        "Please share a copy of Olufunke Hussain's full professional profile."
-      );
-    } else if (defaultIntent === "briefing" && !message) {
-      setMessage(
-        defaultTopic
-          ? `I would like to request a board or leadership briefing on: ${defaultTopic}.`
-          : "I would like to request a corporate governance briefing."
-      );
+    setMessage((prev) => {
+      if (isTemplateRef.current || !prev.trim()) {
+        isTemplateRef.current = defaultIntent !== "general";
+        return getTemplateForIntent(defaultIntent, defaultTopic);
+      }
+      return prev;
+    });
+  }, [defaultIntent, defaultTopic]);
+
+  const handleIntentChange = (nextIntent: ContactIntent) => {
+    setIntent(nextIntent);
+    if (isTemplateRef.current || !message.trim()) {
+      setMessage(getTemplateForIntent(nextIntent, defaultTopic));
+      isTemplateRef.current = nextIntent !== "general";
     }
-  }, [defaultIntent, defaultTopic, message]);
+  };
 
   const validateField = (
     field: "name" | "email" | "message",
@@ -84,7 +106,10 @@ export function ContactForm({
   const handleInput = (field: "name" | "email" | "message", value: string) => {
     if (field === "name") setName(value);
     if (field === "email") setEmail(value);
-    if (field === "message") setMessage(value);
+    if (field === "message") {
+      isTemplateRef.current = false;
+      setMessage(value);
+    }
 
     if (errors[field]) {
       const err = validateField(field, value);
@@ -160,6 +185,7 @@ export function ContactForm({
       setName("");
       setEmail("");
       setMessage("");
+      isTemplateRef.current = false;
       setTouched({});
       setErrors({});
     } catch {
@@ -212,7 +238,7 @@ export function ContactForm({
               name="intent"
               value="general"
               checked={intent === "general"}
-              onChange={() => setIntent("general")}
+              onChange={() => handleIntentChange("general")}
               className="h-4 w-4 accent-[var(--accent)]"
             />
             <span>General enquiry</span>
@@ -223,14 +249,7 @@ export function ContactForm({
               name="intent"
               value="briefing"
               checked={intent === "briefing"}
-              onChange={() => {
-                setIntent("briefing");
-                if (!message.trim()) {
-                  setMessage(
-                    "I would like to request a corporate governance briefing."
-                  );
-                }
-              }}
+              onChange={() => handleIntentChange("briefing")}
               className="h-4 w-4 accent-[var(--accent)]"
             />
             <span>Request a briefing</span>
@@ -241,14 +260,7 @@ export function ContactForm({
               name="intent"
               value="profile"
               checked={intent === "profile"}
-              onChange={() => {
-                setIntent("profile");
-                if (!message.trim()) {
-                  setMessage(
-                    "Please share a copy of Olufunke Hussain's full professional profile."
-                  );
-                }
-              }}
+              onChange={() => handleIntentChange("profile")}
               className="h-4 w-4 accent-[var(--accent)]"
             />
             <span>Request profile</span>
@@ -354,7 +366,7 @@ export function ContactForm({
         ) : null}
       </div>
 
-      <div className="pt-1">
+      <div className="space-y-2.5 pt-1">
         <button
           type="submit"
           disabled={status === "submitting"}
@@ -368,6 +380,10 @@ export function ContactForm({
                 ? "Send briefing request"
                 : "Send message"}
         </button>
+        <p className="text-xs text-ink-muted">
+          Enquiries are reviewed directly; expect a response within 1–2 business
+          days.
+        </p>
       </div>
 
       <div role="status" aria-live="polite" className="min-h-[1.5rem]">
