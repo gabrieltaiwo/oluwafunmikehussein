@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Scale } from "lucide-react";
 import { AnimatedProofValue } from "@/components/AnimatedProofValue";
-import { ContactForm } from "@/components/ContactForm";
+import { ContactSection } from "@/components/ContactSection";
 import { TrackedLink } from "@/components/TrackedLink";
 import { profile } from "@/data/profile";
 
@@ -187,69 +187,13 @@ export default function HomePage() {
 
       {/* 4. Closing Contact block */}
       <section id="contact" className="scroll-mt-20 bg-bg">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
-                Contact
-              </p>
-              <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                Initiate a conversation
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-ink-muted">
-                For board advisory enquiries, governance briefings, or to
-                request a full professional profile.
-              </p>
-            </div>
-
-            <div className="space-y-3 border-t border-border pt-6 text-sm">
-              {profile.email ? (
-                <p>
-                  <span className="block text-xs uppercase tracking-[0.1em] text-ink-muted">
-                    Email
-                  </span>
-                  <TrackedLink
-                    href={`mailto:${profile.email}`}
-                    external
-                    eventName="Email Click"
-                    className="mt-1 inline-flex min-h-[44px] items-center font-medium text-accent-text underline underline-offset-4 hover:text-accent-hover"
-                  >
-                    {profile.email}
-                  </TrackedLink>
-                </p>
-              ) : null}
-
-              <p>
-                <span className="block text-xs uppercase tracking-[0.1em] text-ink-muted">
-                  LinkedIn
-                </span>
-                <TrackedLink
-                  href={profile.linkedinUrl}
-                  external
-                  eventName="LinkedIn Click"
-                  eventProps={{ location: "home_contact" }}
-                  className="mt-1 inline-flex min-h-[44px] items-center font-medium text-accent-text underline underline-offset-4 hover:text-accent-hover"
-                >
-                  LinkedIn
-                </TrackedLink>
-              </p>
-
-              <div className="pt-2">
-                <TrackedLink
-                  href="/contact?intent=profile"
-                  eventName="Request Profile Click"
-                  eventProps={{ location: "home_contact" }}
-                  className="inline-flex min-h-[44px] items-center border border-ink bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent-text"
-                >
-                  Request profile
-                </TrackedLink>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <ContactForm />
-          </div>
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+          <ContactSection
+            headingLevel="h2"
+            heading="Initiate a conversation"
+            description="For board advisory enquiries, governance briefings, or to request a full professional profile."
+            location="home_contact"
+          />
         </div>
       </section>
     </div>

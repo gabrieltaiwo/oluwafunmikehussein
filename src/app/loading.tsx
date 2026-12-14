@@ -49,11 +49,15 @@ export default function HomeLoading() {
             <SkeletonBlock className="h-10 w-64" />
             <SkeletonBlock className="h-16 w-full" />
           </div>
-          <div className="space-y-5 lg:col-span-7">
-            <SkeletonBlock className="h-12 w-full" />
-            <SkeletonBlock className="h-12 w-full" />
-            <SkeletonBlock className="h-32 w-full" />
-            <SkeletonBlock className="h-12 w-40" />
+          <div className="border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SkeletonBlock className="h-12 w-full" />
+                <SkeletonBlock className="h-12 w-full" />
+              </div>
+              <SkeletonBlock className="h-28 w-full" />
+              <SkeletonBlock className="h-12 w-36" />
+            </div>
           </div>
         </div>
       </section>

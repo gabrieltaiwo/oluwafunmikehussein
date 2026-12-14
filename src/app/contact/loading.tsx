@@ -15,11 +15,15 @@ export default function ContactLoading() {
             </div>
           </div>
 
-          <div className="space-y-6 lg:col-span-7">
-            <SkeletonBlock className="h-12 w-full" />
-            <SkeletonBlock className="h-12 w-full" />
-            <SkeletonBlock className="h-36 w-full" />
-            <SkeletonBlock className="h-12 w-40" />
+          <div className="border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SkeletonBlock className="h-12 w-full" />
+                <SkeletonBlock className="h-12 w-full" />
+              </div>
+              <SkeletonBlock className="h-28 w-full" />
+              <SkeletonBlock className="h-12 w-36" />
+            </div>
           </div>
         </div>
       </div>

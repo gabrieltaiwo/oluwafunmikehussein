@@ -5,8 +5,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 interface ContactPayload {
   name?: string;
   email?: string;
-  intent?: string;
   message?: string;
+  subjectContext?: string;
   companyWebsite?: string;
 }
 
@@ -19,12 +19,11 @@ export async function POST(request: NextRequest) {
 
     const rate = checkRateLimit(ip);
     if (!rate.allowed) {
+      const mins = Math.ceil(rate.retryAfterSeconds / 60);
       return NextResponse.json(
         {
           ok: false,
-          error: `Too many requests. Please wait ${Math.ceil(
-            rate.retryAfterSeconds / 60
-          )} minute(s) before trying again.`,
+          error: `Too many attempts. Please try again in ${mins} ${mins === 1 ? "minute" : "minutes"}.`,
         },
         { status: 429 }
       );
@@ -39,24 +38,20 @@ export async function POST(request: NextRequest) {
 
     const name = (body.name || "").trim();
     const email = (body.email || "").trim();
-    const intent =
-      body.intent === "profile"
-        ? "Profile request"
-        : body.intent === "briefing"
-          ? "Briefing request"
-          : "General enquiry";
+    const trimmedContext = (body.subjectContext || "").trim().slice(0, 120);
+    const subjectTag = trimmedContext || "Enquiry";
     const message = (body.message || "").trim();
 
     if (name.length < 2 || name.length > 120) {
       return NextResponse.json(
-        { ok: false, error: "Please provide a valid name." },
+        { ok: false, error: "Enter a valid name." },
         { status: 400 }
       );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) {
       return NextResponse.json(
-        { ok: false, error: "Please provide a valid email address." },
+        { ok: false, error: "Enter a valid email address." },
         { status: 400 }
       );
     }
@@ -65,7 +60,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           ok: false,
-          error: "Please include a message of at least 10 characters.",
+          error: "Message should be at least 10 characters.",
         },
         { status: 400 }
       );
@@ -82,7 +77,7 @@ export async function POST(request: NextRequest) {
         {
           ok: false,
           error:
-            "Email delivery is not configured yet. Please reach out via LinkedIn in the meantime.",
+            "The contact form is temporarily unavailable. Please reach out on LinkedIn.",
         },
         { status: 503 }
       );
@@ -93,9 +88,9 @@ export async function POST(request: NextRequest) {
       from: fromEmail,
       to: toEmail,
       replyTo: email,
-      subject: `[${intent}] Message from ${name}`,
+      subject: `[${subjectTag}] Message from ${name}`,
       text: [
-        `Enquiry type: ${intent}`,
+        ...(trimmedContext ? [`Context: ${subjectTag}`] : []),
         `Name: ${name}`,
         `Email: ${email}`,
         "",
@@ -109,7 +104,7 @@ export async function POST(request: NextRequest) {
         {
           ok: false,
           error:
-            "Unable to deliver your message right now. Please try again later.",
+            "Couldn't send your enquiry right now. Please try again shortly.",
         },
         { status: 502 }
       );
@@ -118,7 +113,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
-      { ok: false, error: "Invalid request payload." },
+      { ok: false, error: "Invalid submission. Please refresh and try again." },
       { status: 400 }
     );
   }
